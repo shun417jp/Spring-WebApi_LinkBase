@@ -1,5 +1,6 @@
 package com.example.linkbase.service;
 
+import com.example.linkbase.dto.LoginRequest;
 import com.example.linkbase.dto.RegisterRequest;
 import com.example.linkbase.dto.UserResponse;
 import com.example.linkbase.mapper.UserMapper;
@@ -7,6 +8,7 @@ import com.example.linkbase.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,6 +75,21 @@ public class AuthService {
         response.setCreatedAt(createdUser.getCreatedAt());
 
         return response;
+    }
+
+    public void login(LoginRequest request){
+        User user = userMapper.findByUsername(
+                request.getUsername()
+        );
+
+        if (user == null || !passwordEncoder.matches(
+                request.getPassword(),
+                user.getPassword()
+        )){
+            throw new BadCredentialsException(
+                    "Invalid username or password"
+            );
+        }
     }
 
 }

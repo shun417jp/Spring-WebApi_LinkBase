@@ -1,5 +1,6 @@
 package com.example.linkbase.controller;
 
+import com.example.linkbase.dto.LoginRequest;
 import com.example.linkbase.dto.RegisterRequest;
 import com.example.linkbase.dto.UserResponse;
 import com.example.linkbase.service.AuthService;
@@ -7,10 +8,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -27,5 +31,21 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(
+            @RequestBody LoginRequest request
+            ){
+        try {
+            authService.login(request);
+
+            return ResponseEntity.ok(
+                    Map.of("message"," Login successful")
+            );
+        }catch (BadCredentialsException e){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", e.getMessage()));
+        }
     }
 }
