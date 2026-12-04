@@ -1,6 +1,8 @@
 package com.example.linkbase.service;
 
+import com.example.linkbase.JWT.JwtUtill;
 import com.example.linkbase.dto.LoginRequest;
+import com.example.linkbase.dto.LoginResponse;
 import com.example.linkbase.dto.RegisterRequest;
 import com.example.linkbase.dto.UserResponse;
 import com.example.linkbase.mapper.UserMapper;
@@ -22,6 +24,7 @@ public class AuthService {
 
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtill jwtUtill;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -77,7 +80,8 @@ public class AuthService {
         return response;
     }
 
-    public void login(LoginRequest request){
+    public LoginResponse login(LoginRequest request) {
+
         User user = userMapper.findByUsername(
                 request.getUsername()
         );
@@ -85,11 +89,29 @@ public class AuthService {
         if (user == null || !passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword()
-        )){
+        )) {
             throw new BadCredentialsException(
                     "Invalid username or password"
             );
         }
+
+        String token = jwtUtill.generateToken(
+                user.getUsername()
+        );
+
+        UserResponse response = new UserResponse();
+
+        response.setId(user.getId());
+        response.setUsername(user.getUsername());
+        response.setEmail(user.getEmail());
+        response.setCreatedAt(user.getCreatedAt());
+
+        return new LoginResponse(
+                token,
+                "Bearer",
+                jwtUtill.getExpiration(),
+                response
+        );
     }
 
 }

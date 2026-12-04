@@ -1,6 +1,7 @@
 package com.example.linkbase.controller;
 
 import com.example.linkbase.dto.LoginRequest;
+import com.example.linkbase.dto.LoginResponse;
 import com.example.linkbase.dto.RegisterRequest;
 import com.example.linkbase.dto.UserResponse;
 import com.example.linkbase.service.AuthService;
@@ -36,14 +37,14 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @RequestBody LoginRequest request
-            ){
+    ) {
         try {
-            authService.login(request);
+            LoginResponse response =
+                    authService.login(request);
 
-            return ResponseEntity.ok(
-                    Map.of("message"," Login successful")
-            );
-        }catch (BadCredentialsException e){
+            return ResponseEntity.ok(response);
+
+        } catch (BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", e.getMessage()));
         }
