@@ -1,6 +1,7 @@
 package com.example.linkbase.controller;
 
 import com.example.linkbase.dto.BookmarkRequest;
+import com.example.linkbase.dto.BookmarkResponse;
 import com.example.linkbase.mapper.UserMapper;
 import com.example.linkbase.model.User;
 import com.example.linkbase.service.BookmarkService;
@@ -11,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -52,5 +54,35 @@ public class BookmarkController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(Map.of("id", id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<BookmarkResponse>> findAll(
+            Authentication authentication
+    ) {
+
+        if (authentication == null
+                || !authentication.isAuthenticated()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "認証が必要です"
+            );
+        }
+
+        User user = userMapper.findByUsername(
+                authentication.getName()
+        );
+
+        if (user == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "ユーザーが存在しません"
+            );
+        }
+
+        List<BookmarkResponse> responses =
+                bookmarkService.findAll(user.getId());
+
+        return ResponseEntity.ok(responses);
     }
 }

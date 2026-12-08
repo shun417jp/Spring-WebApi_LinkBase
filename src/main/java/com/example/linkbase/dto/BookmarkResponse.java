@@ -1,7 +1,6 @@
 package com.example.linkbase.dto;
 
 import lombok.Data;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 
 import java.time.LocalDateTime;
 
@@ -15,7 +14,10 @@ public class BookmarkResponse {
     private String description;
     private String memo;
     private Boolean isFavorite;
-    private Boolean isRean;
+    private Boolean isRead;
     private LocalDateTime createdAt;
-    private LocalDateTime updateAt;
+    private LocalDateTime updatedAt;
+
+
+
 }

@@ -1,6 +1,7 @@
 package com.example.linkbase.service;
 
 import com.example.linkbase.dto.BookmarkRequest;
+import com.example.linkbase.dto.BookmarkResponse;
 import com.example.linkbase.mapper.BookmarkMapper;
 import com.example.linkbase.model.Bookmark;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -58,5 +62,38 @@ public class BookmarkService {
         bookmarkMapper.insert(bookmark);
 
         return bookmark.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookmarkResponse> findAll(Long userId) {
+
+        List<Bookmark> bookmarks =
+                bookmarkMapper.findAll(userId);
+
+        List<BookmarkResponse> responses = new ArrayList<>();
+
+        for (Bookmark bookmark : bookmarks) {
+            responses.add(toResponse(bookmark));
+        }
+
+        return responses;
+    }
+
+    private BookmarkResponse toResponse(Bookmark bookmark) {
+
+        BookmarkResponse response = new BookmarkResponse();
+
+        response.setId(bookmark.getId());
+        response.setCategoryId(bookmark.getCategoryId());
+        response.setUrl(bookmark.getUrl());
+        response.setTitle(bookmark.getTitle());
+        response.setDescription(bookmark.getDescription());
+        response.setMemo(bookmark.getMemo());
+        response.setIsFavorite(bookmark.getIsFavorite());
+        response.setIsRead(bookmark.getIsRead());
+        response.setCreatedAt(bookmark.getCreatedAt());
+        response.setUpdatedAt(bookmark.getUpdatedAt());
+
+        return response;
     }
 }
