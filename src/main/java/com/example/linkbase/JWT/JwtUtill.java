@@ -47,7 +47,7 @@ public class JwtUtill {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
-                .parseEncryptedClaims(token)
+                .parseSignedClaims(token)
                 .getPayload();
     }
 
