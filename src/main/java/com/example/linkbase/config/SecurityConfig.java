@@ -3,7 +3,8 @@ package com.example.linkbase.config;
 import com.example.linkbase.JWT.JwtAuthenticationFilter;
 import com.example.linkbase.JWT.JwtUtill;
 import com.example.linkbase.JWT.JwtAuthenticationFilter;
-import com.example.linkbase.mapper.UserMapper;
+import com.example.linkbase.repository.UserRepository;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtUtill jwtUtill;
-    private final UserMapper userMapper;
+    private final UserRepository userRepository;
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -43,6 +44,7 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/register",
@@ -67,7 +69,7 @@ public class SecurityConfig {
                 .addFilterBefore(
                         new JwtAuthenticationFilter(
                                 jwtUtill,
-                                userMapper
+                                userRepository
                         ),
                         UsernamePasswordAuthenticationFilter.class
                 );

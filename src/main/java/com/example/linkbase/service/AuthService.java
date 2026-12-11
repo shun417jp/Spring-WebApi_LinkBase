@@ -5,7 +5,7 @@ import com.example.linkbase.dto.LoginRequest;
 import com.example.linkbase.dto.LoginResponse;
 import com.example.linkbase.dto.RegisterRequest;
 import com.example.linkbase.dto.UserResponse;
-import com.example.linkbase.mapper.UserMapper;
+import com.example.linkbase.repository.UserRepository;
 import com.example.linkbase.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
@@ -22,21 +22,21 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private final UserMapper userMapper;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtill jwtUtill;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
 
-        if (userMapper.findByUsername(request.getUsername()) != null) {
+        if (userRepository.findByUsername(request.getUsername()) != null) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "このユーザー名は既に使用されています"
             );
         }
 
-        if (userMapper.findByEmail(request.getEmail()) != null) {
+        if (userRepository.findByEmail(request.getEmail()) != null) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "このメールアドレスは既に使用されています"
@@ -60,7 +60,7 @@ public class AuthService {
         );
 
         try {
-            userMapper.insert(user);
+            userRepository.insert(user);
         } catch (DuplicateKeyException e) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -68,7 +68,7 @@ public class AuthService {
             );
         }
 
-        User createdUser = userMapper.findById(user.getId());
+        User createdUser = userRepository.findById(user.getId());
 
         UserResponse response = new UserResponse();
 
@@ -82,7 +82,7 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
 
-        User user = userMapper.findByUsername(
+        User user = userRepository.findByUsername(
                 request.getUsername()
         );
 

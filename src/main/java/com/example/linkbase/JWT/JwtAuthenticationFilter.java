@@ -1,6 +1,6 @@
 package com.example.linkbase.JWT;
 
-import com.example.linkbase.mapper.UserMapper;
+import com.example.linkbase.repository.UserRepository;
 import com.example.linkbase.model.User;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,7 +19,7 @@ public class JwtAuthenticationFilter
         extends OncePerRequestFilter {
 
     private final JwtUtill jwtUtill;
-    private final UserMapper userMapper;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(
@@ -45,7 +45,7 @@ public class JwtAuthenticationFilter
 
             if (username != null && !username.isBlank()) {
 
-                User user = userMapper.findByUsername(username);
+                User user = userRepository.findByUsername(username);
 
                 if (user != null) {
 

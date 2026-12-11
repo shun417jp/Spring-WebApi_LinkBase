@@ -3,6 +3,7 @@ package com.example.linkbase.mapper;
 import com.example.linkbase.model.Bookmark;
 import org.apache.ibatis.annotations.*;
 
+import java.awt.print.Book;
 import java.util.List;
 
 
@@ -46,5 +47,34 @@ public interface BookmarkMapper {
             ORDER BY created_at DESC, id DESC
             """)
     List<Bookmark> findAll(Long userId);
+
+
+    @Select("""
+            SELECT *
+            FROM bookmarks
+            WHERE id = #{id}
+            AND user_id = #{userId}
+            """)
+    Bookmark findById(@Param("id") Long id,
+                      @Param("userId") Long userId);
+
+    @Update("""
+        UPDATE bookmarks
+        SET url = COALESCE(#{url,jdbcType=VARCHAR}, url),
+            title = COALESCE(#{title,jdbcType=VARCHAR}, title),
+            description = COALESCE(#{description,jdbcType=VARCHAR}, description),
+            memo = COALESCE(#{memo,jdbcType=VARCHAR}, memo),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND user_id = #{userId}
+        """)
+    int update(
+            @Param("id") Long id,
+            @Param("userId") Long userId,
+            @Param("url") String url,
+            @Param("title") String title,
+            @Param("description") String description,
+            @Param("memo") String memo
+    );
 
 }

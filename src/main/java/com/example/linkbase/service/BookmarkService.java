@@ -2,7 +2,7 @@ package com.example.linkbase.service;
 
 import com.example.linkbase.dto.BookmarkRequest;
 import com.example.linkbase.dto.BookmarkResponse;
-import com.example.linkbase.mapper.BookmarkMapper;
+import com.example.linkbase.repository.BookmarkRepository;
 import com.example.linkbase.model.Bookmark;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BookmarkService {
 
-    private final BookmarkMapper bookmarkMapper;
+    private final BookmarkRepository bookmarkRepository;
 
     @Transactional
     public Long create(
@@ -59,7 +59,7 @@ public class BookmarkService {
         bookmark.setIsFavorite(false);
         bookmark.setIsRead(false);
 
-        bookmarkMapper.insert(bookmark);
+        bookmarkRepository.insert(bookmark);
 
         return bookmark.getId();
     }
@@ -68,7 +68,7 @@ public class BookmarkService {
     public List<BookmarkResponse> findAll(Long userId) {
 
         List<Bookmark> bookmarks =
-                bookmarkMapper.findAll(userId);
+                bookmarkRepository.findAll(userId);
 
         List<BookmarkResponse> responses = new ArrayList<>();
 
@@ -77,6 +77,17 @@ public class BookmarkService {
         }
 
         return responses;
+    }
+
+    public BookmarkResponse findById(Long userId, Long id){
+        Bookmark bookmark = bookmarkRepository.findById(id, userId);
+
+        if (bookmark == null){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,"ブックマークが存在しません"
+            );
+        }
+        return toResponse(bookmark);
     }
 
     private BookmarkResponse toResponse(Bookmark bookmark) {
@@ -96,4 +107,5 @@ public class BookmarkService {
 
         return response;
     }
+
 }

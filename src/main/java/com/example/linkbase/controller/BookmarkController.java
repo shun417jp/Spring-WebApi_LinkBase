@@ -2,7 +2,7 @@ package com.example.linkbase.controller;
 
 import com.example.linkbase.dto.BookmarkRequest;
 import com.example.linkbase.dto.BookmarkResponse;
-import com.example.linkbase.mapper.UserMapper;
+import com.example.linkbase.repository.UserRepository;
 import com.example.linkbase.model.User;
 import com.example.linkbase.service.BookmarkService;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import java.util.Map;
 public class BookmarkController {
 
     private final BookmarkService bookmarkService;
-    private final UserMapper userMapper;
+    private final UserRepository userRepository;
 
     // ブックマーク新規登録
     @PostMapping
@@ -38,7 +38,7 @@ public class BookmarkController {
 
         String username = authentication.getName();
 
-        User user = userMapper.findByUsername(username);
+        User user = userRepository.findByUsername(username);
 
         if (user == null) {
             throw new ResponseStatusException(
@@ -69,7 +69,7 @@ public class BookmarkController {
             );
         }
 
-        User user = userMapper.findByUsername(
+        User user = userRepository.findByUsername(
                 authentication.getName()
         );
 
@@ -84,5 +84,37 @@ public class BookmarkController {
                 bookmarkService.findAll(user.getId());
 
         return ResponseEntity.ok(responses);
+    }
+
+
+    @GetMapping("{id}")
+    public ResponseEntity<BookmarkResponse> findById(
+            @PathVariable("id") Long id,
+            Authentication authentication
+    ){
+        if (authentication == null || !authentication.isAuthenticated()){
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "認証が必要です"
+            );
+        }
+
+        User user = userRepository.findByUsername(
+                authentication.getName()
+        );
+
+        if (user == null){
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "ユーザーが存在しません"
+            );
+        }
+
+        BookmarkResponse response = bookmarkService.findById(
+                user.getId(),
+                id
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
