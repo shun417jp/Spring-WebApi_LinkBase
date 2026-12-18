@@ -2,6 +2,7 @@ package com.example.linkbase.controller;
 
 import com.example.linkbase.dto.BookmarkRequest;
 import com.example.linkbase.dto.BookmarkResponse;
+import com.example.linkbase.dto.BookmarkUpdateRequest;
 import com.example.linkbase.repository.UserRepository;
 import com.example.linkbase.model.User;
 import com.example.linkbase.service.BookmarkService;
@@ -116,5 +117,69 @@ public class BookmarkController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<BookmarkResponse> update(
+            @PathVariable("id") Long id,
+            @RequestBody BookmarkUpdateRequest request,
+            Authentication authentication
+    ) {
+
+        if (authentication == null
+                || !authentication.isAuthenticated()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "認証が必要です"
+            );
+        }
+
+        User user = userRepository.findByUsername(
+                authentication.getName()
+        );
+
+        if (user == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "ユーザーが存在しません"
+            );
+        }
+
+        BookmarkResponse response = bookmarkService.update(
+                user.getId(),
+                id,
+                request
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable("id") Long id,
+            Authentication authentication
+    ) {
+        if (authentication == null
+                || !authentication.isAuthenticated()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "認証が必要です"
+            );
+        }
+
+        User user = userRepository.findByUsername(
+                authentication.getName()
+        );
+
+        if (user == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "ユーザーが存在しません"
+            );
+        }
+
+        bookmarkService.delete(user.getId(), id);
+
+        return ResponseEntity.noContent().build();
     }
 }

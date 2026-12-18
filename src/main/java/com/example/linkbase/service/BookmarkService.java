@@ -2,6 +2,7 @@ package com.example.linkbase.service;
 
 import com.example.linkbase.dto.BookmarkRequest;
 import com.example.linkbase.dto.BookmarkResponse;
+import com.example.linkbase.dto.BookmarkUpdateRequest;
 import com.example.linkbase.repository.BookmarkRepository;
 import com.example.linkbase.model.Bookmark;
 import lombok.RequiredArgsConstructor;
@@ -88,6 +89,68 @@ public class BookmarkService {
             );
         }
         return toResponse(bookmark);
+    }
+
+    @Transactional
+    public BookmarkResponse update(
+            Long userId,
+            Long id,
+            BookmarkUpdateRequest request
+    ) {
+
+        if (request.getUrl() == null
+                && request.getTitle() == null
+                && request.getDescription() == null
+                && request.getMemo() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "更新する項目を指定してください"
+            );
+        }
+
+        if (request.getUrl() != null && request.getUrl().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "URL is required"
+            );
+        }
+
+        if (request.getTitle() != null
+                && (request.getTitle().isBlank()
+                    || request.getTitle().length() > 500)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid title"
+            );
+        }
+
+        int updatedRows = bookmarkRepository.update(
+                id,
+                userId,
+                request.getUrl(),
+                request.getTitle(),
+                request.getDescription(),
+                request.getMemo()
+        );
+
+        if (updatedRows == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "ブックマークが存在しません"
+            );
+        }
+
+        return findById(userId, id);
+    }
+
+    @Transactional
+    public void delete(Long userId, Long id) {
+        if (bookmarkRepository.delete(id, userId) == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "ブックマークが存在しません"
+            );
+        }
     }
 
     private BookmarkResponse toResponse(Bookmark bookmark) {

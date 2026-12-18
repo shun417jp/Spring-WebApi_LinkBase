@@ -3,7 +3,6 @@ package com.example.linkbase.mapper;
 import com.example.linkbase.model.Bookmark;
 import org.apache.ibatis.annotations.*;
 
-import java.awt.print.Book;
 import java.util.List;
 
 
@@ -77,4 +76,14 @@ public interface BookmarkMapper {
             @Param("memo") String memo
     );
 
+
+    @Delete("""
+            DELETE FROM bookmarks
+            WHERE id = #{id}
+              AND user_id = #{userId}
+            """)
+    int delete(
+            @Param("id") Long id,
+            @Param("userId") Long userId
+    );
 }
